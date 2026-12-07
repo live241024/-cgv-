@@ -7,7 +7,9 @@
     "headers": {
       "User-Agent": "Mozilla/5.0",
       "Accept": "application/json",
-      "Referer": "https://cgv.co.kr/cnm/movieBook/cinema"
+      "Referer": "https://cgv.co.kr/cnm/movieBook/cinema",
+      "Accept-Language": "ko-KR,ko;q=0.9",
+      "Origin": "https://cgv.co.kr"
     },
     "items_path": "data",
     "movie_path": "movNm",

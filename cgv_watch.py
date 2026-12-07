@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 
 THEATER_NAME = "CGV 용산아이파크몰"
@@ -93,6 +94,28 @@ def open_dates(cfg, fetch=fetch_showtimes, delay=1.0):
     return result
 
 
+def diagnose(cfg, err):
+    """실패 원인 파악용: 서버가 보낸 응답 일부와, 로그인 없는 가벼운 요청의 성공 여부를 로그에 출력."""
+    def describe(e):
+        if isinstance(e, urllib.error.HTTPError):
+            body = e.read()[:300].decode("utf-8", "replace")
+            h = e.headers
+            return (f"HTTP {e.code} server={h.get('Server')} cf-mitigated={h.get('cf-mitigated')} "
+                    f"content-type={h.get('Content-Type')} 본문={body!r}")
+        return repr(e)
+
+    print(f"[진단] 본 요청 실패: {describe(err)}", file=sys.stderr)
+    headers = dict(cfg.get("source", {}).get("headers", {}))
+    try:
+        req = urllib.request.Request(
+            "https://cgv.co.kr/api/v1/booking/searchLastScnDay?coCd=A420", headers=headers)
+        with urllib.request.urlopen(req, timeout=15) as r:
+            print(f"[진단] 로그인 없는 요청(searchLastScnDay) 성공: HTTP {r.status} {r.read()[:150]!r}",
+                  file=sys.stderr)
+    except Exception as e:  # noqa: BLE001
+        print(f"[진단] 로그인 없는 요청(searchLastScnDay)도 실패: {describe(e)}", file=sys.stderr)
+
+
 # ---------------------------------------------------------------- 상태 비교
 def load_state(path=STATE_PATH):
     try:
@@ -129,6 +152,7 @@ def run(cfg, fetch=fetch_showtimes, delay=1.0, path=STATE_PATH):
         state["_fails"] = state.get("_fails", 0) + 1
         save_state(state, path)
         print(f"조회 실패({state['_fails']}회 연속): {e}", file=sys.stderr)
+        diagnose(cfg, e)
         if state["_fails"] == ALERT_AFTER_FAILURES:
             discord(f"⚠️ **알리미 점검 필요**\n{THEATER_NAME} 조회가 {ALERT_AFTER_FAILURES}회 연속 실패했습니다.\n{e}")
         return 1
