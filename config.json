@@ -2,7 +2,8 @@
   "theater_code": "0013",
   "movie_filter": [],
   "source": {
-    "url": "https://REPLACE_ME?theaterCode={theater}&playDate={date}",
+    "url": "https://cgv.co.kr/api/v1/booking/searchMovScnInfo?coCd=A420&siteNo={theater}&scnYmd={date}&rtctlScopCd=08",
+    "headers": { "User-Agent": "Mozilla/5.0", "Accept": "application/json", "Referer": "https://cgv.co.kr/cnm/movieBook/cinema" },
     "items_path": "data",
     "movie_path": "movieName",
     "screen_path": "screenName"
