@@ -132,16 +132,17 @@ def run(cfg, fetch=fetch_showtimes, delay=1.0, path=STATE_PATH):
             discord(f"⚠️ **알리미 점검 필요**\n{THEATER_NAME} 조회가 {ALERT_AFTER_FAILURES}회 연속 실패했습니다.\n{e}")
         return 1
 
-    if state is None:
+    if state is None or "_init" not in state:  # 실패만 있었던 경우도 첫 성공은 "시작"으로 취급
         days = "\n".join(f"- {d}: {', '.join(m)}" for d, m in sorted(new.items())) or "- (아직 오픈된 날짜 없음)"
         discord(f"✅ **{THEATER_NAME} 스크린엑스 감시 시작**\n현재 오픈된 날짜:\n{days}")
     else:
-        added = diff_new({k: v for k, v in state.items() if k != "_fails"}, new)
+        added = diff_new({k: v for k, v in state.items() if not k.startswith("_")}, new)
         if added:
             lines = [f"{'🆕 새 날짜' if nd else '➕ 영화 추가'} **{d}**: {', '.join(m)}" for d, m, nd in added]
             discord(f"🎬 **{THEATER_NAME} 스크린엑스 예매 오픈!**\n" + "\n".join(lines) + f"\n{BOOKING_URL}")
         else:
             print(f"변동 없음 (오픈 {len(new)}일)")
+    new["_init"] = True
     save_state(new, path)  # _fails 는 초기화됨
     return 0
 
