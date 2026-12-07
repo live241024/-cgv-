@@ -1,0 +1,10 @@
+{
+  "theater_code": "0013",
+  "movie_filter": [],
+  "source": {
+    "url": "https://REPLACE_ME?theaterCode={theater}&playDate={date}",
+    "items_path": "data",
+    "movie_path": "movieName",
+    "screen_path": "screenName"
+  }
+}
