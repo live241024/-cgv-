@@ -63,12 +63,13 @@ def fetch_showtimes(cfg, date):
         headers.update(json.loads(extra))
     with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=15) as r:
         data = json.loads(r.read().decode("utf-8"))
+    items = dig(data, s.get("items_path", "")) or []  # 상영이 없는 날은 data 가 null/빈 배열일 수 있음
     return [
         {
             "movie": str(dig(it, s.get("movie_path", "movieName"))),
             "screen": str(dig(it, s.get("screen_path", "screenName"))),
         }
-        for it in dig(data, s.get("items_path", ""))
+        for it in items
     ]
 
 

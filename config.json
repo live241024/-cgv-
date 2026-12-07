@@ -1,11 +1,16 @@
 {
   "theater_code": "0013",
+  "horizon_days": 28,
   "movie_filter": [],
   "source": {
     "url": "https://cgv.co.kr/api/v1/booking/searchMovScnInfo?coCd=A420&siteNo={theater}&scnYmd={date}&rtctlScopCd=08",
-    "headers": { "User-Agent": "Mozilla/5.0", "Accept": "application/json", "Referer": "https://cgv.co.kr/cnm/movieBook/cinema" },
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Accept": "application/json",
+      "Referer": "https://cgv.co.kr/cnm/movieBook/cinema"
+    },
     "items_path": "data",
-    "movie_path": "movieName",
-    "screen_path": "screenName"
+    "movie_path": "movNm",
+    "screen_path": "tcscnsGradNm"
   }
 }
