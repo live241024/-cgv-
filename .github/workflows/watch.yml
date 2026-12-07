@@ -1,0 +1,37 @@
+name: cgv-screenx-watch
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # 5분마다 (GitHub 최소 간격, 몇 분 지연될 수 있음)
+  workflow_dispatch:         # Actions 탭에서 수동 실행
+
+permissions:
+  contents: write            # state.json 저장용
+
+concurrency:
+  group: cgv-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 조회 및 알림
+        run: python cgv_watch.py
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          CGV_URL: ${{ secrets.CGV_URL }}
+          CGV_HEADERS_JSON: ${{ secrets.CGV_HEADERS_JSON }}
+      - name: 상태 저장
+        if: always()
+        run: |
+          [ -f state.json ] || exit 0
+          git config user.name "cgv-watch-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || { git commit -m "update state" && git push; }
